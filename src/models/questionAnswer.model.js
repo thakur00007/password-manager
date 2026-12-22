@@ -18,8 +18,8 @@ const questionAnswerScheme = new Schema(
   { timestamps: true }
 );
 
-questionAnswerScheme.pre("save", async function (next) {
-  if (!this.isModified("answer")) return next();
+questionAnswerScheme.pre("save", async function () {
+  if (!this.isModified("answer")) return;
 
   this.answer = await bcrypt.hash(this.answer, 10);
 });

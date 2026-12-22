@@ -29,13 +29,12 @@ const passwordSchema = new Schema(
   { timestamps: true }
 );
 
-passwordSchema.pre("save", async function (next) {
-  if (!this.isModified("storePassword")) return next();
+passwordSchema.pre("save", async function () {
+  if (!this.isModified("storePassword")) return;
 
   const { encryptedData, iv } = encryptData(this.storePassword);
   this.storePassword = encryptedData;
   this.storeIv = iv;
-  next();
 });
 
 //decrypt data

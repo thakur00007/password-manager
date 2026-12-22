@@ -4,7 +4,20 @@ const app = express();
 
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN,
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+      const allowedOrigins = process.env.CORS_ORIGIN
+        ? process.env.CORS_ORIGIN?.split(",").map((o) => {
+            return o?.trim()?.replace(/\/+$/, "");
+          })
+        : [];
+
+      if (allowedOrigins?.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   })
 );
@@ -31,4 +44,12 @@ app.use(
   })
 );
 
+app.use(async (err, req, res, next) => {
+  if (err) {
+    return res.status(500).json({
+      errorCode: 500,
+      message: "Internal Server error",
+    });
+  }
+});
 export { app };
